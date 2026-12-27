@@ -21,7 +21,7 @@
       "Bash(git push * main)",
       "Bash(git push * main *)",
       "Bash(git push *:main*)",
-      "Bash(git push * main:*)",
+      "Bash(git push * main:refs*)",
       "Bash(git push *heads/main*)",
       "Bash(git push upstream*)",
       "Bash(terraform apply*)",
