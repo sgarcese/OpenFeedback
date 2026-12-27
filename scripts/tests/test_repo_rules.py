@@ -26,7 +26,7 @@ class Rules(unittest.TestCase):
     def test_action_pinned_by_tag(self): self.assertIn("full SHA", self.found(files={".github/workflows/ci.yml": "  - uses: actions/checkout@v4\n"})[0])
     def test_unpinned_action_in_other_yaml_shapes(self):
         for line in ('  - {uses: actions/checkout@v4}', '  - "uses": actions/checkout@v4', '  - name: "uses: ./x"\n    uses:\n      actions/checkout@v4', "  - 'uses' : actions/checkout@v4",
-                     "  - {uses: actions/checkout@v4, name: 'uses: ./x'}"):
+                     "  - ? uses\n    : actions/checkout@v4", '  - "\\x75ses": actions/checkout@v4', "  - {uses: actions/checkout@v4, name: 'uses: ./x'}"):
             with self.subTest(line): self.assertTrue(self.found(files={".github/workflows/ci.yml": line + "\n"}))
     def test_gate_disabled_by_expression_or_shell(self):
         for line in ("    continue-on-error: ${{ true }}", "    'continue-on-error': true", "  - run: npm test || true"):
