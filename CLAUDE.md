@@ -47,8 +47,8 @@ cd frontend && npm run typecheck && npm run build
 | Rule | Enforced by |
 |---|---|
 | Actions pinned, no skipped tests, no disabled gates, brief tracked, no secret files | `scripts/repo_rules.py` in CI |
-| Agents can't merge, force-push, push to `main` or deploy | `.claude/settings.json` |
-| CI passes before a merge | Branch protection on `main` |
+| Nobody pushes to `main`, and CI passes before a merge | Branch protection on `main` |
+| Agents don't merge, force-push or deploy | `.claude/settings.json`, which matches command text and can miss an unusual spelling |
 | Owned files, tests first, builders leave tests alone | The Agent Symphony plugin, at each stop |
 | Accessibility | Prose only, until M1 adds a test |
 | Classification quality | Prose only, until the first spike is ruled on |

@@ -8,14 +8,17 @@ import subprocess
 import sys
 from pathlib import Path
 
-PINNED = re.compile(r"uses:\s*(\./\S*|\S+@[0-9a-f]{40}\s+#\s*v\d\S*)\s*$")
+# Any line that mentions a `uses` key must be written in this one plain form, so odd YAML can't slip past
+USES = re.compile(r"""\buses["']?\s*:""")
+PINNED = re.compile(r"\s*(-\s+)?uses:\s+(\./[^\s\"',{}]*|[\w./-]+@[0-9a-f]{40}\s+#\s*v\d\S*)\s*")
+GATE_OFF = re.compile(r"""\bcontinue-on-error["']?\s*:(?!\s*false\s*$)|\|\|\s*true\b""")
 SKIPS = re.compile(r"\.(skip|only|todo)\(|\b(xit|xdescribe)\(|mark\.(skip|xfail)|pytest\.(skip|xfail|importorskip)\(|unittest\.skip|skipTest\(")
 TEST_FILE = re.compile(r"(^|/)test_[^/]*\.py$|(^|/)conftest\.py$|\.(test|spec)\.[jt]sx?$")
 SECRET_FILE = re.compile(r"(^|/)\.env(\.(?!example$)[^/]+)?$|\.tfstate|\.tfvars$|\.pem$")
 
 
 def problems(root: Path) -> list[str]:
-    tracked = subprocess.run(["git", "ls-files"], cwd=root, check=True, capture_output=True, text=True).stdout.splitlines()
+    tracked = subprocess.run(["git", "ls-files", "-z"], cwd=root, check=True, capture_output=True, text=True).stdout.split("\0")[:-1]
     found = []
     if "CLAUDE.md" not in tracked:
         found.append("CLAUDE.md is not tracked, so clones and worktrees get no brief")
@@ -31,10 +34,10 @@ def problems(root: Path) -> list[str]:
             continue
         for number, line in enumerate((root / name).read_text(encoding="utf-8").splitlines(), 1):
             where = f"{name}:{number}"
-            if is_workflow and re.search(r"^\s*(-\s*)?uses:", line) and not PINNED.search(line):
+            if is_workflow and USES.search(line) and not PINNED.fullmatch(line):
                 found.append(f"{where}: pin the action to a full SHA with a version comment")
-            if is_workflow and re.search(r"continue-on-error:\s*true", line):
-                found.append(f"{where}: continue-on-error hides a failing gate")
+            if is_workflow and GATE_OFF.search(line):
+                found.append(f"{where}: this hides a failing gate")
             if is_test and SKIPS.search(line):
                 found.append(f"{where}: a skipped or focused test. Make it run, or remove it and open an issue")
     return found
