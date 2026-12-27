@@ -11,6 +11,7 @@ from pathlib import Path
 # Any line that mentions a `uses` key must be written in this one plain form, so odd YAML can't slip past
 USES = re.compile(r"""\buses["']?\s*:""")
 PINNED = re.compile(r"\s*(-\s+)?uses:\s+(\./[^\s\"',{}]*|[\w./-]+@[0-9a-f]{40}\s+#\s*v\d\S*)\s*")
+ODD_KEY = re.compile(r"""^\s*(-\s+)?\?\s|"[^"]*\\[^"]*"\s*:""")
 GATE_OFF = re.compile(r"""\bcontinue-on-error["']?\s*:(?!\s*false\s*$)|\|\|\s*true\b""")
 SKIPS = re.compile(r"\.(skip|only|todo)\(|\b(xit|xdescribe)\(|mark\.(skip|xfail)|pytest\.(skip|xfail|importorskip)\(|unittest\.skip|skipTest\(")
 TEST_FILE = re.compile(r"(^|/)test_[^/]*\.py$|(^|/)conftest\.py$|\.(test|spec)\.[jt]sx?$")
@@ -36,6 +37,8 @@ def problems(root: Path) -> list[str]:
             where = f"{name}:{number}"
             if is_workflow and USES.search(line) and not PINNED.fullmatch(line):
                 found.append(f"{where}: pin the action to a full SHA with a version comment")
+            if is_workflow and ODD_KEY.search(line):
+                found.append(f"{where}: write this key plainly so the rules can read it")
             if is_workflow and GATE_OFF.search(line):
                 found.append(f"{where}: this hides a failing gate")
             if is_test and SKIPS.search(line):
