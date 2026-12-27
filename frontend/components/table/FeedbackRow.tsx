@@ -1,5 +1,6 @@
 import { ChevronDown, Mail } from "lucide-react";
 import { FeedbackRecord } from "@/lib/api";
+import { splitOverflow } from "@/lib/overflow";
 import { statusTone, urgencyTone } from "@/lib/tones";
 import { Badge } from "@/components/ui/Badge";
 import { FeedbackDetails } from "./FeedbackDetails";
@@ -28,6 +29,7 @@ export function FeedbackRow({ feedback, expanded, onToggle }: FeedbackRowProps) 
   const sentiment = sentimentFromScore(feedback.sentiment_score);
   const ago = relativeTime(feedback.timestamp_submitted);
   const impacts = feedback.impact_type ?? [];
+  const { shown: shownImpacts, hidden: hiddenImpacts } = splitOverflow(impacts, IMPACTS_SHOWN);
 
   return (
     <>
@@ -80,15 +82,15 @@ export function FeedbackRow({ feedback, expanded, onToggle }: FeedbackRowProps) 
         <td className="hidden px-4 py-3 text-center lg:table-cell">
           <div className="flex flex-wrap justify-center gap-1">
             {impacts.length > 0 ? (
-              impacts.slice(0, IMPACTS_SHOWN).map((impact) => (
+              shownImpacts.map((impact) => (
                 <Badge key={impact} className="whitespace-normal">{impact}</Badge>
               ))
             ) : (
               <span className="text-xs text-slate-600">None</span>
             )}
-            {impacts.length > IMPACTS_SHOWN && (
-              <span className="text-xs font-medium text-slate-600" title={impacts.slice(IMPACTS_SHOWN).join(", ")}>
-                +{impacts.length - IMPACTS_SHOWN}
+            {hiddenImpacts.length > 0 && (
+              <span className="text-xs font-medium text-slate-600" title={hiddenImpacts.join(", ")}>
+                +{hiddenImpacts.length}
                 <span className="sr-only"> more</span>
               </span>
             )}

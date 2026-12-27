@@ -39,7 +39,7 @@ CI runs the same commands on every pull request.
 ```
 python3 -m unittest discover -s scripts/tests && python3 scripts/repo_rules.py
 cd backend && python -m pytest -q
-cd frontend && npm run typecheck && npm run build
+cd frontend && npm run typecheck && npm test && npm run build
 ```
 
 ## What enforces each rule
