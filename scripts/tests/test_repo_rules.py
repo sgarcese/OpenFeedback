@@ -24,6 +24,14 @@ class Rules(unittest.TestCase):
 
     def test_clean_repo(self): self.assertEqual(self.found(), [])
     def test_action_pinned_by_tag(self): self.assertIn("full SHA", self.found(files={".github/workflows/ci.yml": "  - uses: actions/checkout@v4\n"})[0])
+    def test_unpinned_action_in_other_yaml_shapes(self):
+        for line in ('  - {uses: actions/checkout@v4}', '  - "uses": actions/checkout@v4', '  - name: "uses: ./x"\n    uses:\n      actions/checkout@v4', "  - 'uses' : actions/checkout@v4",
+                     "  - {uses: actions/checkout@v4, name: 'uses: ./x'}"):
+            with self.subTest(line): self.assertTrue(self.found(files={".github/workflows/ci.yml": line + "\n"}))
+    def test_gate_disabled_by_expression_or_shell(self):
+        for line in ("    continue-on-error: ${{ true }}", "    'continue-on-error': true", "  - run: npm test || true"):
+            with self.subTest(line): self.assertTrue(self.found(files={".github/workflows/x.yml": line + "\n"}))
+    def test_secret_file_with_an_unusual_name(self): self.assertTrue(self.found(files={"données/.env": "A=1\n"}))
     def test_pin_without_version_comment(self): self.assertTrue(self.found(files={".github/workflows/ci.yml": "  - uses: actions/checkout@" + "a" * 40 + "\n"}))
     def test_disabled_gate(self): self.assertTrue(self.found(files={".github/workflows/x.yml": "    continue-on-error: true\n"}))
     def test_skipped_tests(self):
