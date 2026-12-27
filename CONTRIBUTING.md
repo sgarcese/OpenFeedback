@@ -9,7 +9,7 @@ Thanks for helping. Bug reports, fixes, new topics and accessibility improvement
 
 ## Local setup
 
-Follow "Running it locally" in the [README](README.md). You need Python 3.11+, Node 20+, Docker and an OpenAI API key.
+Follow "Running it locally" in the [README](README.md). You need Python 3.11+, Node 22.18+, Docker and an OpenAI API key.
 
 ## Making a change
 
@@ -18,7 +18,7 @@ Follow "Running it locally" in the [README](README.md). You need Python 3.11+, N
 3. Run the checks:
    ```bash
    cd backend && python -m pytest -q
-   cd frontend && npm run typecheck && npm run build
+   cd frontend && npm run typecheck && npm test && npm run build
    ```
 4. For front-end changes, keep the app at WCAG 2.2 AA: label every control, keep keyboard access working, and check colour contrast.
 5. Never commit secrets, `.env.local` files, Terraform state or real resident feedback. Sample data must be clearly invented.
