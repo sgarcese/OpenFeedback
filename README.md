@@ -69,7 +69,7 @@ All seed feedback is invented for demos. Set `NEXT_PUBLIC_SAMPLE_DATA_NOTICE=tru
 
 ### 1. Install the tools
 - **Python 3.11+**: https://www.python.org/downloads/ (on Windows, tick "Add Python to PATH")
-- **Node.js 20+**: https://nodejs.org/ (the LTS version)
+- **Node.js 22.18+**: https://nodejs.org/ (the LTS version)
 - **Docker Desktop**: https://www.docker.com/products/docker-desktop/ (runs both databases)
 - An **OpenAI API key**: https://platform.openai.com/api-keys
 
@@ -122,7 +122,7 @@ Or run them in two terminals: `cd backend && python -m uvicorn app.main:app --po
 
 ```bash
 cd backend && python -m pytest -q
-cd frontend && npm run typecheck && npm run build
+cd frontend && npm run typecheck && npm test && npm run build
 ```
 
 CI runs the same checks on every pull request (`.github/workflows/ci.yml`).

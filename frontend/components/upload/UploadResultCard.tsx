@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { IndividualResponse } from "@/lib/api";
+import { splitOverflow } from "@/lib/overflow";
 import { sentimentTone } from "@/lib/tones";
 import { Badge } from "@/components/ui/Badge";
 import { EYEBROW } from "@/components/ui/styles";
@@ -14,7 +15,7 @@ const COMPACT_CATEGORY_LIMIT = 2;
 function CategoryList({ categoryMap, compact }: { categoryMap: Record<string, string[]>; compact: boolean }) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const entries = Object.entries(categoryMap);
-  const shown = compact ? entries.slice(0, COMPACT_CATEGORY_LIMIT) : entries;
+  const { shown, hidden } = splitOverflow(entries, compact ? COMPACT_CATEGORY_LIMIT : entries.length);
 
   const toggle = (category: string) =>
     setExpanded((prev) => {
@@ -59,8 +60,8 @@ function CategoryList({ categoryMap, compact }: { categoryMap: Record<string, st
           </li>
         );
       })}
-      {compact && entries.length > COMPACT_CATEGORY_LIMIT && (
-        <li className="px-2 text-xs text-slate-600">+{entries.length - COMPACT_CATEGORY_LIMIT} more</li>
+      {hidden.length > 0 && (
+        <li className="px-2 text-xs text-slate-600">+{hidden.length} more</li>
       )}
     </ul>
   );
